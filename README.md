@@ -2,7 +2,7 @@
 
 Toque de Ijexá (Candomblé) feito em Python puro com samples reais.
 
-Cada instrumento é um módulo independente que pode ser tocado sozinho ou combinado no mix final.
+Cada instrumento é um módulo independente que pode ser tocado sozinho ou combinado no mix final. O Rum, como atabaque mestre, toca frases variadas ao longo do tempo em vez de repetir um padrão fixo.
 
 ## Instrumentos
 
@@ -12,9 +12,35 @@ Cada instrumento é um módulo independente que pode ser tocado sozinho ou combi
 | **Caxixi** | `X . . . X . . .` | 8 | `caxixi.py` |
 | **Lê** | `S . O . S . . .` | 8 | `le.py` |
 | **Rumpi** | `O . S . S . . O` | 8 | `rumpi.py` |
-| **Rum** | `O . . . S . . .` (com flam) | 8 | `rum.py` |
+| **Rum** | Frases variadas (com flam) | 8 | `rum.py` |
 
 Todos os instrumentos compartilham o mesmo slot de **149ms**. O ciclo mestre é o do agogô (16 slots = 2384ms). Os instrumentos de 8 slots repetem 2x por ciclo mestre.
+
+## Frases do Rum
+
+O Rum é o atabaque mestre. Em vez de repetir um padrão fixo, ele toca uma sequência de frases que se desenvolve ao longo do tempo:
+
+| Frase | Pattern | Função |
+|-------|---------|--------|
+| **base** | `O . . . S . . .` | Padrão fundamental |
+| **dobra** | `O . O . S . . .` | Repete o open antes do slap |
+| **chamada** | `O . S . O . S .` | Chama o orixá/dançarino |
+| **corrido** | `O . O . O . S .` | Sequência movimentada |
+| **resposta** | `S . . . O . . .` | Inversão da base |
+| **virada** | `O . S . S . O .` | Marca transição |
+
+Todas as batidas do Rum levam **flam** (dobra de 37ms entre as duas mãos).
+
+O desenvolvimento segue uma curva: começa só com a base, introduz variações gradualmente, chega num clímax com chamadas e viradas, e volta pra base.
+
+## Humanização
+
+Cada batida de todos os instrumentos recebe variações sutis que simulam um percussionista humano:
+
+- **Micro-timing**: ±12ms de desvio aleatório no tempo de cada batida
+- **Dinâmica**: ±15% de variação no volume de cada batida
+
+Seed fixa para reprodutibilidade.
 
 ## Entrada escalonada
 
@@ -25,7 +51,7 @@ Ciclo 0 ── Agogô
 Ciclo 1 ── + Caxixi
 Ciclo 2 ── + Lê
 Ciclo 3 ── + Rumpi
-Ciclo 4 ── + Rum (com flam)
+Ciclo 4 ── + Rum (com frases)
 ```
 
 ## Como rodar
@@ -46,17 +72,17 @@ Precisa de `pw-play` (PipeWire) para tocar o áudio.
 
 ## Samples
 
-Os samples ficam em `~/.local/share/SuperCollider/downloaded-quarks/Dirt-Samples/atabaque/` e vêm do [Freesound](https://freesound.org/).
+Os samples estão em `samples/atabaque/` e vêm do [Freesound](https://freesound.org/). Alguns passaram por filtragem (lowpass no agogô, highpass no caxixi) para soar mais natural.
 
 ## Estrutura
 
 ```
-common.py   ── load(), constantes, mix_and_play()
+common.py   ── load(), constantes, humanização, mix_and_play()
 le.py       ── Lê (slap + open)
 agogo.py    ── Agogô (hi + low)
 rumpi.py    ── Rumpi (bongô low + hi)
 caxixi.py   ── Caxixi
-rum.py      ── Rum (open + slap, com flam de 37ms)
+rum.py      ── Rum (frases, flam de 37ms)
 ijexá.py    ── Composição final, importa todos os módulos
 ```
 

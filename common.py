@@ -24,6 +24,34 @@ def load(name):
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples")
 
+# Humanização
+HUMANIZE_MS = 12       # desvio máximo de timing (±ms)
+DYNAMICS_RANGE = 0.15  # variação de volume (±15%)
+
+rng = np.random.default_rng(42)  # seed fixa pra reprodutibilidade
+
+
+def humanize_start(start):
+    """Desloca o início em ±HUMANIZE_MS (como um humano real)."""
+    offset = int(rng.uniform(-HUMANIZE_MS, HUMANIZE_MS) / 1000 * SR)
+    return max(0, start + offset)
+
+
+def humanize_gain(g):
+    """Varia o volume em ±DYNAMICS_RANGE (acentuação natural)."""
+    return g * (1.0 + rng.uniform(-DYNAMICS_RANGE, DYNAMICS_RANGE))
+
+
+def place_hit(buf, s, g, start, total_frames, humanize=True):
+    """Coloca uma batida no buffer com humanização opcional."""
+    if humanize:
+        start = humanize_start(start)
+        g = humanize_gain(g)
+    end = min(start + len(s), total_frames)
+    if start < total_frames:
+        buf[start:end] += s[:end-start] * g
+    return start
+
 
 def mix_and_play(pattern, samples, gains, out_path, repeats=40, flam_ms=0, flam_gain=0.7):
     """Mixa um instrumento sozinho e toca."""
@@ -45,12 +73,10 @@ def mix_and_play(pattern, samples, gains, out_path, repeats=40, flam_ms=0, flam_
                 s = samples[hit]
                 g = gains[hit]
                 start = rep * cycle_frames + i * slot_frames
-                end = min(start + len(s), total_frames)
-                buf[start:end] += s[:end-start] * g
+                pos = place_hit(buf, s, g, start, total_frames)
                 if flam_frames:
-                    start2 = start + flam_frames
-                    end2 = min(start2 + len(s), total_frames)
-                    buf[start2:end2] += s[:end2-start2] * (g * flam_gain)
+                    start2 = pos + flam_frames
+                    place_hit(buf, s, g * flam_gain, start2, total_frames)
 
     peak = np.max(np.abs(buf))
     if peak > 1.0:

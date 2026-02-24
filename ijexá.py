@@ -8,7 +8,7 @@ import numpy as np
 import soundfile as sf
 import subprocess
 
-from common import SR, SLOT_MS, OUT_DIR
+from common import SR, SLOT_MS, OUT_DIR, place_hit
 import le
 import agogo
 import rumpi
@@ -23,8 +23,9 @@ tracks = [
     ('Caxixi', caxixi, 1),
     ('Lê',     le,     2),
     ('Rumpi',  rumpi,  3),
-    ('Rum',    rum,    4),
 ]
+
+RUM_ENTRADA = 4  # ciclo mestre onde o rum entra
 
 # =============================================
 # MIXA
@@ -38,25 +39,26 @@ total_frames = master_cycle * REPEATS
 buf = np.zeros((total_frames, 2), dtype='float32')
 
 # Flam
-FLAM_MS = rum.FLAM_MS
-FLAM_GAIN = rum.FLAM_GAIN
-flam_frames = int(FLAM_MS / 1000 * SR)
+flam_frames = int(rum.FLAM_MS / 1000 * SR)
 flam_tracks = {'Rum'}
 
 # Display
 print(f"Slot: {SLOT_MS}ms")
-labels = {
-    'agogo_hi': 'A', 'agogo_lo': 'G', 'le_open': 'O', 'le_slap': 'S',
-    'caxixi': 'C', 'rum': 'R', 'rumpi': 'O', 'rumpi_slap': 'S',
-}
 for name, mod, entrada in tracks:
     pat = mod.pattern
     cycle_ms = SLOT_MS * len(pat)
-    # Mapeia keys do pattern pra nomes de sample pra display
-    sample_names = {k: list(mod.samples[k].shape) for k in mod.samples}
-    print(f"  {name:8s} ({len(pat):2d} slots, {cycle_ms}ms, entra ciclo {entrada}): {' '.join(p if p == '.' else p for p in pat)}")
+    print(f"  {name:8s} ({len(pat):2d} slots, {cycle_ms}ms, entra ciclo {entrada}): {' '.join(pat)}")
+
+# Display rum com frases
+rum_frases_usadas = sorted(set(rum.desenvolvimento))
+print(f"  {'Rum':8s} ( 8 slots, {SLOT_MS*8}ms, entra ciclo {RUM_ENTRADA}): desenvolvimento com {len(rum.desenvolvimento)} frases")
+for nome in rum_frases_usadas:
+    print(f"    {nome:10s}: {' '.join(rum.frases[nome])}")
 print(f"Total: {total_frames/SR:.0f}s")
 
+# =============================================
+# MIXA TRACKS FIXOS (agogô, caxixi, lê, rumpi)
+# =============================================
 print("\nMixando...")
 for name, mod, entrada in tracks:
     pat = mod.pattern
@@ -65,7 +67,6 @@ for name, mod, entrada in tracks:
     subdiv = len(pat)
     cycle = subdiv * slot_frames
     start_frame = entrada * master_cycle
-    has_flam = name in flam_tracks
     reps = total_frames // cycle + 1
     for rep in range(reps):
         for i, hit in enumerate(pat):
@@ -75,12 +76,34 @@ for name, mod, entrada in tracks:
                 start = start_frame + rep * cycle + i * slot_frames
                 if start >= total_frames:
                     break
-                end = min(start + len(s), total_frames)
-                buf[start:end] += s[:end-start] * g
-                if has_flam:
-                    start2 = start + flam_frames
-                    end2 = min(start2 + len(s), total_frames)
-                    buf[start2:end2] += s[:end2-start2] * (g * FLAM_GAIN)
+                place_hit(buf, s, g, start, total_frames)
+
+# =============================================
+# MIXA RUM COM DESENVOLVIMENTO
+# =============================================
+rum_start_frame = RUM_ENTRADA * master_cycle
+rum_cycle = 8 * slot_frames  # cada frase = 8 slots
+frase_idx = 0
+
+frame = rum_start_frame
+while frame < total_frames:
+    # Pega a frase atual (cicla se acabar o desenvolvimento)
+    nome = rum.desenvolvimento[frase_idx % len(rum.desenvolvimento)]
+    pat = rum.frases[nome]
+
+    for i, hit in enumerate(pat):
+        if hit != '.':
+            s = rum.samples[hit]
+            g = rum.gains[hit]
+            start = frame + i * slot_frames
+            if start >= total_frames:
+                break
+            pos = place_hit(buf, s, g, start, total_frames)
+            # Flam
+            place_hit(buf, s, g * rum.FLAM_GAIN, pos + flam_frames, total_frames)
+
+    frame += rum_cycle
+    frase_idx += 1
 
 peak = np.max(np.abs(buf))
 if peak > 1.0:
