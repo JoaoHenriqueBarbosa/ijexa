@@ -8,7 +8,7 @@ import numpy as np
 import soundfile as sf
 import subprocess
 
-from common import SR, SLOT_MS
+from common import SR, SLOT_MS, OUT_DIR
 import le
 import agogo
 import rumpi
@@ -86,7 +86,7 @@ peak = np.max(np.abs(buf))
 if peak > 1.0:
     buf /= peak
 
-out_path = "/home/john/hobbies/music/samples/ijexá_mix.wav"
+out_path = f"{OUT_DIR}/ijexá_mix.wav"
 sf.write(out_path, buf, SR)
 print(f"Salvo: {out_path}")
 print("Tocando... Ctrl+C pra parar.")

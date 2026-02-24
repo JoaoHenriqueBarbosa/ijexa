@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Código compartilhado entre os instrumentos do Ijexá."""
+import os
 import soundfile as sf
 import numpy as np
 import subprocess
 
-SAMPLES_DIR = "/home/john/.local/share/SuperCollider/downloaded-quarks/Dirt-Samples/atabaque"
+SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "atabaque")
 SR = 48000
 SLOT_MS = 149
 
@@ -19,6 +20,9 @@ def load(name):
     if data.ndim == 1:
         data = np.column_stack([data, data])
     return data
+
+
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples")
 
 
 def mix_and_play(pattern, samples, gains, out_path, repeats=40, flam_ms=0, flam_gain=0.7):

@@ -4,7 +4,8 @@ import soundfile as sf
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-SAMPLES_DIR = "/home/john/.local/share/SuperCollider/downloaded-quarks/Dirt-Samples/atabaque"
+import os
+SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "atabaque")
 
 for name in ['agogo_hi', 'agogo_low']:
     y, sr = sf.read(f"{SAMPLES_DIR}/{name}.wav", dtype='float32')

@@ -1,4 +1,4 @@
 .venv/
 __pycache__/
-samples/
-*.wav
+*_mix.wav
+mic.wav

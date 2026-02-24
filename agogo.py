@@ -13,5 +13,5 @@ pattern = ['A', 'A', '.', 'G', '.', 'G', 'G', '.', 'A', '.', 'A', '.', 'G', '.',
 gains = {'A': 0.12, 'G': 0.12}
 
 if __name__ == '__main__':
-    from common import mix_and_play
-    mix_and_play(pattern, samples, gains, "/home/john/hobbies/music/samples/agogo_mix.wav")
+    from common import mix_and_play, OUT_DIR
+    mix_and_play(pattern, samples, gains, f"{OUT_DIR}/agogo_mix.wav")
