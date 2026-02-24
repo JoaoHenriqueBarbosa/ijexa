@@ -42,6 +42,17 @@ Cada batida de todos os instrumentos recebe variações sutis que simulam um per
 
 Seed fixa para reprodutibilidade.
 
+## Masterização
+
+O mix final passa por uma cadeia de efeitos (`master.py`) que dá corpo e ambiência:
+
+| Efeito | O que faz |
+|--------|-----------|
+| **Tape saturation** | Saturação suave (tanh) que adiciona harmônicos pares, dando calor analógico |
+| **Room reverb** | Reverb algorítmico (Schroeder) com comb + allpass filters e absorção de agudos |
+| **Vinyl noise** | Ruído rosa bem sutil, tipo chão de vinil |
+| **Stereo width** | Alarga a imagem estéreo via processamento mid/side |
+
 ## Entrada escalonada
 
 No mix completo (`ijexá.py`), os instrumentos entram um a um:
@@ -83,6 +94,7 @@ agogo.py    ── Agogô (hi + low)
 rumpi.py    ── Rumpi (bongô low + hi)
 caxixi.py   ── Caxixi
 rum.py      ── Rum (frases, flam de 37ms)
+master.py   ── Masterização (saturation, reverb, noise, stereo)
 ijexá.py    ── Composição final, importa todos os módulos
 ```
 

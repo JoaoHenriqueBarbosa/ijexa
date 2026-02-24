@@ -9,6 +9,7 @@ import soundfile as sf
 import subprocess
 
 from common import SR, SLOT_MS, OUT_DIR, place_hit
+from master import mastering_chain
 import le
 import agogo
 import rumpi
@@ -108,6 +109,8 @@ while frame < total_frames:
 peak = np.max(np.abs(buf))
 if peak > 1.0:
     buf /= peak
+
+buf = mastering_chain(buf, SR)
 
 out_path = f"{OUT_DIR}/ijexá_mix.wav"
 sf.write(out_path, buf, SR)
